@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ถามมาได้เลย!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink: #FF3D8B;
+    --pink-soft: #FF7FB0;
+    --violet: #7B4CFF;
+    --mint: #00E0A8;
+    --sun: #FFCA3A;
+    --ink: #241B33;
+    --paper: #FFFCF6;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{ height:100%; }
+
+  body{
+    font-family:'Plus Jakarta Sans', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.35), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(255,255,255,0.25), transparent 45%),
+      linear-gradient(135deg, var(--pink) 0%, var(--violet) 55%, #4B2AC7 100%);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* floating blobs */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(2px);
+    opacity:0.55;
+    z-index:0;
+    animation:float 9s ease-in-out infinite;
+  }
+  .blob.b1{ width:120px; height:120px; background:var(--sun); top:8%; left:8%; animation-delay:0s; }
+  .blob.b2{ width:70px; height:70px; background:var(--mint); bottom:12%; left:12%; animation-delay:1.4s; }
+  .blob.b3{ width:90px; height:90px; background:var(--pink-soft); top:12%; right:10%; animation-delay:2.2s; }
+  .blob.b4{ width:50px; height:50px; background:var(--sun); bottom:8%; right:14%; animation-delay:0.7s; }
+
+  @keyframes float{
+    0%,100%{ transform:translateY(0) rotate(0deg); }
+    50%{ transform:translateY(-22px) rotate(8deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .blob{ animation:none; }
+  }
+
+  .card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:480px;
+    background:var(--paper);
+    border-radius:32px;
+    padding:38px 32px 32px;
+    box-shadow: 0 24px 60px rgba(33,10,70,0.35), 0 2px 0 rgba(255,255,255,0.6) inset;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--sun);
+    color:var(--ink);
+    font-weight:700;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:999px;
+    transform:rotate(-3deg);
+    box-shadow:0 4px 0 rgba(0,0,0,0.08);
+    margin-bottom:18px;
+  }
+
+  h1{
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:clamp(26px, 6vw, 34px);
+    line-height:1.15;
+    margin-bottom:8px;
+  }
+
+  h1 span{
+    background:linear-gradient(90deg, var(--pink), var(--violet));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  p.sub{
+    font-size:14.5px;
+    color:#6a6178;
+    margin-bottom:24px;
+    line-height:1.5;
+  }
+
+  form{ display:flex; flex-direction:column; gap:14px; }
+
+  .field-wrap{
+    position:relative;
+    border-radius:20px;
+    padding:2px;
+    background:linear-gradient(135deg, var(--pink-soft), var(--violet));
+  }
+
+  textarea{
+    width:100%;
+    min-height:140px;
+    resize:vertical;
+    border:none;
+    border-radius:18px;
+    padding:16px 18px;
+    font-family:'Plus Jakarta Sans', sans-serif;
+    font-size:15.5px;
+    line-height:1.55;
+    color:var(--ink);
+    background:var(--paper);
+    outline:none;
+  }
+
+  textarea::placeholder{ color:#b3a9c2; }
+
+  .charcount{
+    position:absolute;
+    right:12px;
+    bottom:10px;
+    font-size:11px;
+    font-weight:600;
+    color:#a89cc0;
+    background:var(--paper);
+    padding:2px 8px;
+    border-radius:999px;
+  }
+
+  button{
+    border:none;
+    cursor:pointer;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    color:#fff;
+    padding:15px 20px;
+    border-radius:18px;
+    background:linear-gradient(90deg, var(--mint), #00C2E0);
+    box-shadow:0 8px 0 #009C7E;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+
+  button:hover:not(:disabled){ transform:translateY(-2px); }
+  button:active:not(:disabled){ transform:translateY(4px); box-shadow:0 3px 0 #009C7E; }
+
+  button:disabled{
+    opacity:0.7;
+    cursor:not-allowed;
+    box-shadow:0 8px 0 #009C7E;
+  }
+
+  .foot{
+    margin-top:16px;
+    font-size:12px;
+    color:#a89cc0;
+    text-align:center;
+  }
+
+  /* toast */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:28px;
+    transform:translate(-50%, 20px);
+    background:var(--ink);
+    color:#fff;
+    padding:13px 22px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    z-index:10;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+  .toast.error{ background:#D6335C; }
+
+  @media (max-width:400px){
+    .card{ padding:30px 22px 24px; border-radius:26px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+
+  <div class="card">
+    <span class="badge">📮 ถามได้ทุกเรื่อง</span>
+    <h1>มี<span>คำถาม</span>อะไร<br>อยากรู้ไหม?</h1>
+    <p class="sub">พิมพ์คำถามหรือข้อสงสัยของคุณลงไปได้เลย ทีมงานจะได้รับแจ้งทันที</p>
+
+    <form id="questionForm">
+      <div class="field-wrap">
+        <textarea id="question" name="question" placeholder="เช่น ทำไมท้องฟ้าถึงเป็นสีฟ้า..." maxlength="1000" required></textarea>
+        <span class="charcount"><span id="count">0</span>/1000</span>
+      </div>
+      <button type="submit" id="submitBtn">ส่งคำถาม 🚀</button>
+    </form>
+
+    <p class="foot">คำถามของคุณจะถูกส่งแบบไม่ระบุตัวตน</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJhGh4xmO0scjFWzUiPBFH0RzYIYZAvDYqVH4g31xOs1BKdU-s1Gq_O_zuAIlm1yRa8g/exec";
+  const SHEET_NAME = "question";
+
+  const form = document.getElementById('questionForm');
+  const textarea = document.getElementById('question');
+  const countEl = document.getElementById('count');
+  const submitBtn = document.getElementById('submitBtn');
+  const toast = document.getElementById('toast');
+
+  textarea.addEventListener('input', () => {
+    countEl.textContent = textarea.value.length;
+  });
+
+  function showToast(message, isError){
+    toast.textContent = message;
+    toast.classList.toggle('error', !!isError);
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const value = textarea.value.trim();
+    if(!value) return;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'กำลังส่ง...';
+
+    const payload = new FormData();
+    payload.append('sheet', SHEET_NAME);
+    payload.append('question', value);
+    payload.append('timestamp', new Date().toISOString());
+
+    try{
+      // Apps Script web apps ไม่ส่ง CORS header กลับมา จึงต้องยิงแบบ no-cors
+      // (จะอ่านผลลัพธ์ตอบกลับไม่ได้ แต่คำขอจะถูกส่งและประมวลผลที่ฝั่งเซิร์ฟเวอร์ตามปกติ)
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: payload
+      });
+
+      showToast('ส่งคำถามเรียบร้อยแล้ว ✨');
+      form.reset();
+      countEl.textContent = '0';
+    }catch(err){
+      showToast('ส่งไม่สำเร็จ ลองใหม่อีกครั้งนะ', true);
+    }finally{
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'ส่งคำถาม 🚀';
+    }
+  });
+</script>
+
+</body>
+</html>
